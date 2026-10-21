@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-07-13T23:04:44Z",
+  "event_name": "session",
+  "session_id": "demo-session-4",
+  "device_id": "demo-device-4",
+  "user_id": "synthetic-user-4",
+  "app_bucket": "S3",
+  "app_env": "demo",
+  "app_target": "demo-tv-app",
+  "app_version": "1.0.0",
+  "device_manufacturer": "DemoTV-4",
+  "device_model": "Simulated TV",
+  "device_model_year": "unknown",
+  "device_os": "Linux",
+  "device_user_agent": "DemoBrowser/1.0",
+  "duration": 4,
+  "route_path": "player",
+  "synthetic": true,
+  "capabilities_https": true,
+  "capabilities_video_hdr": false
+}

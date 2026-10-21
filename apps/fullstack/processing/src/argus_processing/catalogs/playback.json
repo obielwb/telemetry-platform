@@ -1,0 +1,7 @@
+{
+  "vhosts": [
+    "playback.video.example.com",
+    "playback-legacy.video.example.com",
+    "playback-watcher.video.example.com"
+  ]
+}

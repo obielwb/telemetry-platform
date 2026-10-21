@@ -1,0 +1,19 @@
+name: telemetry-public
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: argus
+      POSTGRES_PASSWORD: argus
+      POSTGRES_DB: argus_public
+    ports:
+      - "127.0.0.1:${PUBLIC_PG_PORT:-55433}:5432"
+    volumes:
+      - public-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U argus -d argus_public"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  public-postgres:

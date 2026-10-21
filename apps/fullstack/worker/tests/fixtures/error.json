@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-07-13T23:04:44Z",
+  "event_name": "error",
+  "session_id": "demo-session-1",
+  "device_id": "demo-device-1",
+  "user_id": "synthetic-user-1",
+  "app_bucket": "S3",
+  "app_env": "demo",
+  "app_target": "demo-tv-app",
+  "app_version": "1.0.0",
+  "device_manufacturer": "DemoTV-1",
+  "device_model": "Simulated TV",
+  "device_model_year": 2024,
+  "device_os": "Linux",
+  "device_user_agent": "DemoBrowser/1.0",
+  "duration": 1,
+  "route_path": "player",
+  "synthetic": true,
+  "error_name": "Synthetic playback error",
+  "error_message": "An intentionally generated playback failure.",
+  "error_stack": "Error: synthetic fixture"
+}

@@ -1,0 +1,11 @@
+{
+  "strip_suffixes": ["-gcp-prod", "-aws-prod", "-production", "-prod"],
+  "aliases": {
+    "playback.video.example.com": "playback",
+    "playback-legacy.video.example.com": "playback",
+    "playback-api": "playback",
+    "playback-api-gcp-prod": "playback",
+    "stream": "stream"
+  },
+  "prefix_relations": [{"parent": "stream", "prefix": "stream-"}]
+}
