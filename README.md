@@ -1,7 +1,5 @@
 # Telemetry Platform
 
-[![Validate public edition](https://github.com/obielwb/telemetry-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/obielwb/telemetry-platform/actions/workflows/ci.yml)
-
 **A distributed telemetry and incident-investigation platform.** It ingests application events and source-row changes through a queue, transforms them across PostgreSQL `bronze`/`silver`/`gold` layers, detects anomalies and source-quality issues with a deterministic engine, and turns the results into a scored, evidence-backed incident timeline in a dashboard.
 
 > This is a standalone public edition of a collaborative systems project. The service implementation and the Portuguese UI/domain identifiers are retained, while the documentation and the local demo are English and self-contained: no partner datasets, credentials, deployment state, or original project materials are distributed. The included AWS and Kubernetes files are reference templates, not a verified deployment.
