@@ -1,0 +1,318 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1000" viewBox="0 0 1760 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Telemetry Platform architecture</title>
+  <desc id="desc">Application events and replayed source changes enter an HTTP API backed by API Gateway, which writes directly to two SQS queues. Event and merge workers on ECS persist them into the PostgreSQL bronze layer. A processing service runs incremental SQL ETL from bronze to silver to gold and a deterministic analysis engine that writes hypotheses and evidence. A Flask query API serves gold data to a Next.js incident dashboard. A synthetic seed and a bulk loader write to bronze directly.</desc>
+  <defs>
+    <style>
+      text { font-family: Inter, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2937; }
+      .h1 { font-size: 30px; font-weight: 700; fill: #111827; }
+      .lead { font-size: 15px; fill: #6b7280; }
+      .zone { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; fill: #6b7280; }
+      .t { font-size: 15px; font-weight: 700; fill: #111827; }
+      .s { font-size: 12.5px; fill: #4b5563; }
+      .m { font-size: 12px; font-family: "SF Mono", Menlo, Consolas, monospace; fill: #374151; }
+      .lbl { font-size: 11.5px; fill: #6b7280; }
+      .lbl-b { font-size: 11.5px; font-weight: 600; fill: #4b5563; }
+      .layer { font-size: 16px; font-weight: 700; }
+      .card { fill: #ffffff; stroke: #d1d5db; stroke-width: 1; }
+      .zonebox { fill: #f6f7f9; stroke: #e5e7eb; stroke-width: 1; }
+      .flow { stroke: #4b5563; stroke-width: 1.8; fill: none; }
+      .flow-d { stroke: #6b7280; stroke-width: 1.6; fill: none; stroke-dasharray: 6 5; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+    <marker id="arrow-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#111827" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1760" height="1000" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text class="h1" x="30" y="58">Telemetry Platform</text>
+  <text class="lead" x="30" y="88">Queue-based ingestion, layered PostgreSQL ETL, and a deterministic engine that turns findings into an evidence-backed incident timeline.</text>
+
+  <!-- ============ ZONES ============ -->
+  <rect class="zonebox" x="30" y="120" width="200" height="660" rx="14"/>
+  <text class="zone" x="46" y="148">SOURCES</text>
+
+  <rect class="zonebox" x="260" y="120" width="220" height="660" rx="14"/>
+  <text class="zone" x="276" y="148">INGESTION EDGE</text>
+
+  <rect class="zonebox" x="510" y="120" width="380" height="660" rx="14"/>
+  <text class="zone" x="526" y="148">QUEUES + WORKERS · ECS FARGATE</text>
+
+  <rect class="zonebox" x="920" y="120" width="520" height="660" rx="14"/>
+  <text class="zone" x="936" y="148">STORAGE + PROCESSING</text>
+
+  <rect class="zonebox" x="1470" y="120" width="260" height="660" rx="14"/>
+  <text class="zone" x="1486" y="148">READ + INVESTIGATE</text>
+
+  <!-- ============ SOURCES ============ -->
+  <g filter="url(#shadow)">
+    <rect class="card" x="46" y="220" width="168" height="80" rx="10"/>
+    <rect x="46" y="220" width="5" height="80" rx="2" fill="#64748b"/>
+  </g>
+  <text class="t" x="62" y="248">Application events</text>
+  <text class="s" x="62" y="268">player · CDN · backend</text>
+  <text class="s" x="62" y="286">identity · catalog</text>
+
+  <g filter="url(#shadow)">
+    <rect class="card" x="46" y="360" width="168" height="80" rx="10"/>
+    <rect x="46" y="360" width="5" height="80" rx="2" fill="#64748b"/>
+  </g>
+  <text class="t" x="62" y="388">Change replay</text>
+  <text class="s" x="62" y="408">simulator · ECS</text>
+  <text class="s" x="62" y="426">virtual time + faults</text>
+
+  <g filter="url(#shadow)">
+    <rect class="card" x="46" y="588" width="168" height="64" rx="10"/>
+    <rect x="46" y="588" width="5" height="64" rx="2" fill="#64748b"/>
+  </g>
+  <text class="t" x="62" y="615">Bulk loader</text>
+  <text class="s" x="62" y="635">manifest-checked tables</text>
+
+  <rect x="46" y="680" width="168" height="64" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text class="t" x="62" y="707">Synthetic seed</text>
+  <text class="m" x="62" y="727">make seed</text>
+
+  <!-- ============ INGESTION EDGE ============ -->
+  <g filter="url(#shadow)">
+    <rect class="card" x="276" y="196" width="188" height="248" rx="10"/>
+    <rect x="276" y="196" width="5" height="248" rx="2" fill="#d97706"/>
+  </g>
+  <text class="t" x="292" y="222">HTTP ingestion API</text>
+  <text class="s" x="292" y="240">API Gateway</text>
+  <rect x="292" y="248" width="156" height="24" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+  <text class="m" x="302" y="265">POST /events</text>
+  <rect x="292" y="388" width="156" height="24" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+  <text class="m" x="302" y="405">POST /changes</text>
+  <text class="s" x="292" y="322">direct SQS integration,</text>
+  <text class="s" x="292" y="340">no compute in the</text>
+  <text class="s" x="292" y="358">request path</text>
+
+  <g filter="url(#shadow)">
+    <rect class="card" x="276" y="500" width="188" height="84" rx="10"/>
+    <rect x="276" y="500" width="5" height="84" rx="2" fill="#d97706"/>
+  </g>
+  <text class="t" x="292" y="527">Lambda authorizer</text>
+  <text class="s" x="292" y="547">Bearer token check</text>
+  <text class="s" x="292" y="565">tokens in Secrets Manager</text>
+  <path class="flow-d" d="M370,500 L370,448" marker-end="url(#arrow-d)"/>
+  <text class="lbl" x="378" y="480">authorize</text>
+
+  <!-- Sources -> API -->
+  <path class="flow" d="M214,260 L272,260" marker-end="url(#arrow)"/>
+  <path class="flow" d="M214,400 L272,400" marker-end="url(#arrow)"/>
+
+  <!-- ============ QUEUES + WORKERS ============ -->
+  <g filter="url(#shadow)">
+    <rect class="card" x="526" y="220" width="150" height="80" rx="10"/>
+    <rect x="526" y="220" width="5" height="80" rx="2" fill="#db2777"/>
+  </g>
+  <text class="t" x="542" y="248">SQS · events</text>
+  <text class="s" x="542" y="268">at-least-once</text>
+  <text class="s" x="542" y="286">+ dead-letter queue</text>
+
+  <g filter="url(#shadow)">
+    <rect class="card" x="526" y="360" width="150" height="80" rx="10"/>
+    <rect x="526" y="360" width="5" height="80" rx="2" fill="#db2777"/>
+  </g>
+  <text class="t" x="542" y="388">SQS · changes</text>
+  <text class="s" x="542" y="408">at-least-once</text>
+  <text class="s" x="542" y="426">+ dead-letter queue</text>
+
+  <g filter="url(#shadow)">
+    <rect class="card" x="716" y="220" width="158" height="80" rx="10"/>
+    <rect x="716" y="220" width="5" height="80" rx="2" fill="#0d9488"/>
+  </g>
+  <text class="t" x="732" y="248">Event worker</text>
+  <text class="s" x="732" y="268">validates envelope</text>
+  <text class="s" x="732" y="286">idempotent insert</text>
+
+  <g filter="url(#shadow)">
+    <rect class="card" x="716" y="360" width="158" height="80" rx="10"/>
+    <rect x="716" y="360" width="5" height="80" rx="2" fill="#0d9488"/>
+  </g>
+  <text class="t" x="732" y="388">Merge worker</text>
+  <text class="s" x="732" y="408">appends change_log</text>
+  <text class="s" x="732" y="426">MERGEs current rows</text>
+
+  <path class="flow" d="M464,260 L522,260" marker-end="url(#arrow)"/>
+  <path class="flow" d="M464,400 L522,400" marker-end="url(#arrow)"/>
+  <path class="flow" d="M676,260 L712,260" marker-end="url(#arrow)"/>
+  <path class="flow" d="M676,400 L712,400" marker-end="url(#arrow)"/>
+  <text class="lbl" x="680" y="252">poll</text>
+  <text class="lbl" x="680" y="392">poll</text>
+
+  <text class="s" x="526" y="476">Retries are safe: every write is idempotent,</text>
+  <text class="s" x="526" y="494">so redelivered messages do not duplicate rows.</text>
+
+
+  <!-- ============ POSTGRESQL ============ -->
+  <rect x="936" y="166" width="488" height="360" rx="12" fill="#eff4ff" stroke="#93b4f5" stroke-width="1.4"/>
+  <text class="t" x="952" y="192">PostgreSQL 16</text>
+  <text class="s" x="1064" y="192">· RDS in the reference path</text>
+  <rect x="1302" y="176" width="106" height="24" rx="12" fill="#dbe7ff" stroke="#93b4f5"/>
+  <text class="m" x="1314" y="193">sim.now()</text>
+
+  <!-- bronze -->
+  <g filter="url(#shadow)">
+    <rect class="card" x="952" y="212" width="140" height="248" rx="10" stroke="#d6a77a"/>
+    <rect x="952" y="212" width="140" height="6" rx="3" fill="#b87333"/>
+  </g>
+  <text class="layer" x="966" y="244" fill="#8a5426">bronze</text>
+  <text class="m" x="966" y="272">change_log</text>
+  <text class="s" x="966" y="290">append-only, the</text>
+  <text class="s" x="966" y="306">source of truth</text>
+  <text class="m" x="966" y="336">current tables</text>
+  <text class="s" x="966" y="354">MERGE of the log,</text>
+  <text class="s" x="966" y="370">rebuildable</text>
+  <text class="m" x="966" y="400">app events</text>
+  <text class="s" x="966" y="418">raw envelopes</text>
+
+  <!-- silver -->
+  <g filter="url(#shadow)">
+    <rect class="card" x="1124" y="212" width="134" height="248" rx="10" stroke="#c3c9d4"/>
+    <rect x="1124" y="212" width="134" height="6" rx="3" fill="#8a94a6"/>
+  </g>
+  <text class="layer" x="1138" y="244" fill="#5b6475">silver</text>
+  <text class="s" x="1138" y="272">normalized</text>
+  <text class="s" x="1138" y="288">signal buckets</text>
+  <text class="s" x="1138" y="318">session facts</text>
+  <text class="s" x="1138" y="348">UTC-consistent</text>
+  <text class="s" x="1138" y="378">versions tied to</text>
+  <text class="s" x="1138" y="394">a log sequence</text>
+  <text class="s" x="1138" y="410">number</text>
+
+  <!-- gold -->
+  <g filter="url(#shadow)">
+    <rect class="card" x="1290" y="212" width="118" height="248" rx="10" stroke="#e3cf86"/>
+    <rect x="1290" y="212" width="118" height="6" rx="3" fill="#c9a227"/>
+  </g>
+  <text class="layer" x="1304" y="244" fill="#8f7214">gold</text>
+  <text class="s" x="1304" y="272">feature buckets</text>
+  <text class="s" x="1304" y="300">quality signals</text>
+  <text class="s" x="1304" y="328">incident context</text>
+  <text class="s" x="1304" y="356">hypotheses</text>
+  <text class="s" x="1304" y="372">+ evidence</text>
+  <text class="s" x="1304" y="388">+ contradictions</text>
+
+  <!-- layer arrows -->
+  <path class="flow" d="M1092,336 L1120,336" marker-end="url(#arrow)"/>
+  <path class="flow" d="M1258,336 L1286,336" marker-end="url(#arrow)"/>
+
+  <!-- processing state strip -->
+  <rect x="952" y="476" width="456" height="34" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text class="lbl-b" x="966" y="497">processing state</text>
+  <text class="lbl" x="1070" y="497">runs · claims · leases · cursors · checkpoints</text>
+
+  <!-- Into bronze: drawn after the PostgreSQL box so the arrowheads stay on top -->
+  <path class="flow" d="M874,260 L948,260" marker-end="url(#arrow)"/>
+  <path class="flow" d="M874,400 L948,400" marker-end="url(#arrow)"/>
+  <path class="flow" d="M214,620 L898,620 L898,424 L948,424" marker-end="url(#arrow)"/>
+  <path class="flow-d" d="M214,712 L910,712 L910,448 L948,448" marker-end="url(#arrow-d)"/>
+  <text class="lbl" x="526" y="612">batch load, writes change records directly</text>
+  <text class="lbl-b" x="526" y="704">local demo path: synthetic input straight into bronze</text>
+
+  <!-- ============ PROCESSING SERVICE ============ -->
+  <g filter="url(#shadow)">
+    <rect class="card" x="936" y="580" width="488" height="180" rx="12" stroke="#c4b5fd"/>
+    <rect x="936" y="580" width="5" height="180" rx="2" fill="#7c3aed"/>
+  </g>
+  <text class="t" x="952" y="606">Processing service</text>
+  <text class="s" x="1098" y="606">· ECS</text>
+
+  <rect x="952" y="622" width="220" height="122" rx="8" fill="#faf8ff" stroke="#ddd6fe"/>
+  <text class="t" x="966" y="648" style="font-size:14px">Incremental ETL</text>
+  <text class="s" x="966" y="670">bronze → silver → gold</text>
+  <text class="s" x="966" y="690">advances watermarks</text>
+  <text class="s" x="966" y="710">logic lives in versioned</text>
+  <text class="s" x="966" y="728">SQL migrations</text>
+
+  <rect x="1188" y="622" width="220" height="122" rx="8" fill="#faf8ff" stroke="#ddd6fe"/>
+  <text class="t" x="1202" y="648" style="font-size:14px">Deterministic analysis</text>
+  <text class="s" x="1202" y="670">anomalies + source quality</text>
+  <text class="s" x="1202" y="690">rule families, scored</text>
+  <text class="s" x="1202" y="710">hypotheses with revisions</text>
+  <text class="s" x="1202" y="728">fenced by checkpoint</text>
+
+  <path class="flow" d="M1150,622 L1150,530" marker-end="url(#arrow)"/>
+  <text class="lbl" x="1158" y="558">runs SQL ETL</text>
+  <path class="flow" d="M1298,622 L1298,530" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="lbl" x="1306" y="558">reads gold,</text>
+  <text class="lbl" x="1306" y="572">writes findings</text>
+
+  <!-- ============ READ + INVESTIGATE ============ -->
+  <rect x="1486" y="170" width="228" height="64" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text class="t" x="1502" y="197">Model refinement</text>
+  <text class="s" x="1502" y="217">optional · off by default</text>
+  <path class="flow-d" d="M1600,234 L1600,268" marker-end="url(#arrow-d)"/>
+
+  <g filter="url(#shadow)">
+    <rect class="card" x="1486" y="272" width="228" height="116" rx="10"/>
+    <rect x="1486" y="272" width="5" height="116" rx="2" fill="#059669"/>
+  </g>
+  <text class="t" x="1502" y="299">Query API</text>
+  <text class="s" x="1502" y="319">Flask · hexagonal ports</text>
+  <text class="m" x="1502" y="341">GET /docs  :5001</text>
+  <text class="s" x="1502" y="363">Lambda behind a read</text>
+  <text class="s" x="1502" y="379">API Gateway (reference)</text>
+
+  <g filter="url(#shadow)">
+    <rect class="card" x="1486" y="440" width="228" height="116" rx="10"/>
+    <rect x="1486" y="440" width="5" height="116" rx="2" fill="#059669"/>
+  </g>
+  <text class="t" x="1502" y="467">Incident dashboard</text>
+  <text class="s" x="1502" y="487">Next.js static export</text>
+  <text class="m" x="1502" y="509">React Query  :3000</text>
+  <text class="s" x="1502" y="531">S3 website or EKS</text>
+  <text class="s" x="1502" y="547">(reference)</text>
+
+  <path class="flow" d="M1600,388 L1600,436" marker-end="url(#arrow)"/>
+  <text class="lbl" x="1608" y="417">JSON</text>
+
+  <rect x="1486" y="620" width="228" height="64" rx="32" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text class="t" x="1600" y="647" text-anchor="middle">Incident responders</text>
+  <text class="s" x="1600" y="667" text-anchor="middle">one timeline, one vocabulary</text>
+  <path class="flow" d="M1600,560 L1600,616" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="lbl" x="1608" y="584">hypotheses,</text>
+  <text class="lbl" x="1608" y="598">feedback</text>
+
+  <!-- gold -> API -->
+  <path class="flow" d="M1408,330 L1482,330" marker-end="url(#arrow)"/>
+  <text class="lbl" x="1428" y="322">read</text>
+
+  <!-- ============ CROSS-CUTTING ============ -->
+  <rect class="zonebox" x="30" y="808" width="1700" height="164" rx="14"/>
+  <text class="zone" x="46" y="836">CROSS-CUTTING · REFERENCE TEMPLATES, NOT A VERIFIED DEPLOYMENT</text>
+
+  <rect class="card" x="46" y="852" width="400" height="100" rx="10"/>
+  <text class="t" x="62" y="878">Observability</text>
+  <text class="s" x="62" y="900">CloudWatch dashboard + alarms: queue backlog,</text>
+  <text class="s" x="62" y="918">DLQ depth, analysis lag, RDS, API 5xx</text>
+  <text class="s" x="62" y="936">Prometheus for local monitoring</text>
+
+  <rect class="card" x="462" y="852" width="400" height="100" rx="10"/>
+  <text class="t" x="478" y="878">Security + network</text>
+  <text class="s" x="478" y="900">Secrets Manager for DB and ingest tokens</text>
+  <text class="s" x="478" y="918">private subnets, NAT, bastion, VPC flow logs</text>
+  <text class="s" x="478" y="936">local demo binds everything to loopback</text>
+
+  <rect class="card" x="878" y="852" width="400" height="100" rx="10"/>
+  <text class="t" x="894" y="878">Deployment</text>
+  <text class="s" x="894" y="900">Terraform: VPC, ECS, RDS, SQS, ECR, S3, EKS</text>
+  <text class="s" x="894" y="918">Kubernetes: API + dashboard, HPA, PDB, ingress</text>
+  <text class="s" x="894" y="936">migrations run as a one-off task</text>
+
+  <!-- Legend -->
+  <text class="lbl-b" x="1310" y="878">LEGEND</text>
+  <path class="flow" d="M1310,902 L1370,902" marker-end="url(#arrow)"/>
+  <text class="s" x="1384" y="906">reference ingestion and read path</text>
+  <path class="flow-d" d="M1310,930 L1370,930" marker-end="url(#arrow-d)"/>
+  <text class="s" x="1384" y="934">local demo or optional component</text>
+</svg>
