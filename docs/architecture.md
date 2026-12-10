@@ -2,6 +2,8 @@
 
 The supported public path is a local PostgreSQL database, a Flask API, and a Next.js dashboard. Synthetic input enters through [`seed_demo.py`](../apps/fullstack/tools/seed_demo.py). The full implementation also retains asynchronous ingestion and deployment adapters for reference.
 
+![Telemetry Platform architecture](images/architecture.svg)
+
 ## Data flow
 
 ```mermaid

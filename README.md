@@ -36,6 +36,11 @@ This platform attacks that with one ingestion contract, one normalized vocabular
 
 ## Architecture
 
+![Telemetry Platform architecture: sources feed an API Gateway ingestion edge and SQS queues, ECS workers write PostgreSQL bronze, SQL ETL builds silver and gold, a deterministic analysis engine writes hypotheses, and a Flask API serves the Next.js incident dashboard](docs/images/architecture.svg)
+
+<details>
+<summary>Text version (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
     subgraph Ingest["Ingestion (reference path)"]
@@ -64,6 +69,8 @@ flowchart LR
 
     Seed["Synthetic seed (local demo)"] -.-> Bronze
 ```
+
+</details>
 
 Inside the database, data moves through layers that each do one job:
 
